@@ -1,0 +1,28 @@
+* API Documentation
+This is the API documentation for the Rhythm Server. This API should be used by authorized users for data analysis or for writing a custom Rhythm Client. 
+
+Most endpoints here are feathersjs services, which means you can read about how to query them in the [feathersjs docs](http://docs.feathersjs.com/)
+
+*Services
+
+** Meetings
+url: `/participants`
+
+The meetings API endpoint corresponds to all meetings that have been saved on the server to date. Meetings have the following fields:
+
+| *Field Name* | *Data Type* | *Description* |
+| participants | [String] | All IDs of *active* participants of this meeting. As soon as a participant leaves a meeting, they are no longer stored in this field. For historical participant information, refer to the *participantEvent* service.|
+| startTime | Date | Start time of this meeting |
+| endTime | Date | End time of this meeting. Undefined until a meeting ends. Meetings occasionally re-start (if people return to the same "meeting" in a client), so this is not constant once set. |
+| active | Boolean | True if a meeting is currently active (there are participants in it). False otherwise.|
+| meetingUrl | String | URL of a meeting, if it has one |
+| meta | JSON Object | Unstructured metadata. The `meta` field can be used to store unstructured data in a meeting object that a client can query against. It's commonly used to store group name or project identifiers |
+
+The `meetings` endpoint can be queried like a normal endpoint, except for the `meta` field. Right now, we only support direct matching in the `meta` field, so you cannot use feathersjs' query language for `meta` objects -- just direct matching. 
+
+i.e. {`meta`: {`a`: 1}} will match objects with {`meta`: {`a`: 1}}. You cannot do a complex query like {`a`: {'$lt': 4}. 
+
+
+** Participants
+
+
