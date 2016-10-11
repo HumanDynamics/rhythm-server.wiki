@@ -3,7 +3,47 @@ This is the API documentation for the Rhythm Server. This API should be used by 
 
 Most endpoints here are feathersjs services, which means you can read about how to query them in the [feathersjs docs](http://docs.feathersjs.com/)
 
-*Services
+* Authentication
+Authentication is done [by the book](http://docs.feathersjs.com/), using JWT. To authenticate requests to the API, you must include a JWT token with your request. To obtain a JWT token, you can either send a ~POST~ request to ~/auth/local~ on the server, or use the ~feathers-client~ nodejs module to authenticate. 
+
+*** Rest:
+~POST http://server.uri/api/local~
+
+#+BEGIN_SRC
+{'email': email_here,
+ 'password': password_here}
+#+END_SRC
+You should receive a code ~200~ response from the server with the JWT token in the header.
+
+*** feathers-client
+#+BEGIN_SRC javascript
+const feathers = require('feathers-client')
+
+var socket = io.connect('http://uri.to.server', {
+  'transports': [
+    'websocket',
+    'flashsocket',
+    'jsonp-polling',
+    'xhr-polling',
+    'htmlfile'
+  ]
+})
+
+const client = feathers()
+  .configure(feathers.socketio(socket))
+  .configure(feathers.hooks())
+  .configure(feathers.authentication())
+
+client.authenticate({
+      type: 'token',
+      email: 'insert-email',
+      password: 'insert-password'
+    })
+
+#+END_SRC
+
+
+* Services
 
 ** Meetings
 url: ~/participants~
