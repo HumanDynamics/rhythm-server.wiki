@@ -60,6 +60,8 @@ i.e. {~meta~: {~a~: 1}} will match objects with {~meta~: {~a~: 1}}. You cannot d
 
 
 ** Participants
+url: ~/participants~
+
 | *Field Name* | *Data Type* | *Description* |
 | name | String | Name of participant|
 |meetings | [String] | List of meeting IDs that this participant has been in.|
@@ -69,4 +71,30 @@ i.e. {~meta~: {~a~: 1}} will match objects with {~meta~: {~a~: 1}}. You cannot d
 |updatedAt| Date | the last date this resource was updated or patched at. |
 
 ~meetings~ and ~participants~ have a special relationship. *To add a participant to a meeting, do not alter the participant object*. Instead, add and remove participants through the ~meetings~ endpoint. When you add a participant to a meeting through the ~participants~ endpoint, hooks are not run properly. This means that when you add a participant to an empty meeting through the ~participants~ endpoint, the meeting will not automatically be marked as ~active~, while if you add the participant through the ~meetings~ endpoint, it will. 
+
+** participant events
+url: ~/participantEvents~
+
+|*Field Name*| *Data Type* | *Description* |
+| participants | [String]| List of participants in a given meeting|
+|meeting | String | Meeting ID |
+|timestamp| Date | timestamp of this event|
+
+~participantEvents~ logs the list of participants in a given meeting at any point in time. This serves as the historical record of the participants that have joined a meeting. 
+
+** utterance
+
+url: ~/utterances~
+|*Field Name*| *Data Type* | *Description* |
+| participant | String | participant ID that this utterance was spoken by|
+| meeting | String | meeting ID that this utterance was spoken in |
+| startTime | Date | start time of this utterance |
+| endTime | Date | end time of this utterance | 
+| volumes | [{'timestamp': String, 'vol': Number }] | list of volumes for each sample taken from the audio data. Does not have to be included in the data for the system to work properly, but send the volumes to be able to re-calculate speaker events later. |
+
+Utterances represent periods of time when individual users were speaking in the meeting. If you try to create two utterances that look like they are the same, the second will fail silently and not be added to the database.
+
+
+
+
 
